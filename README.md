@@ -114,6 +114,8 @@ print(result["messages"][-1].content)
 
 Any chat model with tool calling works; install its LangChain package (here `langchain-anthropic`) and `langchain`.
 
+Using DeepSeek? See [Crossly + DeepSeek](docs/deepseek.md) (`create_agent("deepseek:deepseek-chat", tools)`, plus the MCP server and OpenCode).
+
 ### Prefer MCP?
 
 Crossly also runs a hosted MCP server with the full API at `https://crossly.net/mcp`

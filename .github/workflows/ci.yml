@@ -1,0 +1,39 @@
+# Test and package on every push and pull request.
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: install
+        run: |
+          python -m pip install -q -U pip
+          python -m pip install -q -e . --group test
+      - name: unit tests (no network)
+        run: python -m pytest tests/unit_tests -q --disable-socket --allow-unix-socket
+      - name: integration tests (read-only, skipped without a key)
+        env:
+          CROSSLY_API_KEY: ${{ secrets.CROSSLY_API_KEY }}
+        run: python -m pytest tests/integration_tests -q
+      - name: package
+        run: |
+          python -m pip install -q build twine
+          python -m build --outdir dist
+          python -m twine check --strict dist/*

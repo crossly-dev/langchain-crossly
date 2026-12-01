@@ -1,0 +1,75 @@
+# Release on a version tag (v0.1.0): test, build, attest and publish to PyPI, then a GitHub Release.
+#
+# The tag must match the version in pyproject.toml. Every artifact gets signed SLSA build provenance:
+#   gh attestation verify <file> --repo crossly-dev/langchain-crossly
+# PyPI: with the PYPI_API_TOKEN secret set it publishes with that token; delete the secret once this workflow is
+# registered as the project's trusted publisher on pypi.org and it publishes over OIDC, with PEP 740 attestations.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: tag matches version
+        run: |
+          version=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != pyproject version $version"; exit 1; }
+      - name: test
+        run: |
+          python -m pip install -q -U pip
+          python -m pip install -q -e . --group test
+          python -m pytest tests/unit_tests -q --disable-socket --allow-unix-socket
+      - name: build
+        run: |
+          python -m pip install -q build twine
+          python -m build --outdir dist
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: 'dist/*'
+      - name: publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          attestations: ${{ secrets.PYPI_API_TOKEN == '' }}
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

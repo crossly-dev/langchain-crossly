@@ -1,0 +1,62 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-crossly"
+version = "0.1.0"
+description = "LangChain tools for Crossly: search, crosspost and delist listings, manage inventory, ship orders, answer offers and read sales across eBay, Poshmark, Mercari, Depop and more."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Crossly", email = "support@crossly.net" }]
+requires-python = ">=3.10"
+keywords = ["langchain", "crossly", "agents", "tools", "crosslisting", "reselling", "ebay", "poshmark", "mercari", "depop"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Office/Business",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "langchain-core>=1.0.0,<2.0.0",
+    "httpx>=0.25.0,<1.0.0",
+    "pydantic>=2.7.4,<3.0.0",
+]
+
+[project.urls]
+Homepage = "https://crossly.net"
+Documentation = "https://github.com/crossly-dev/langchain-crossly#readme"
+Source = "https://github.com/crossly-dev/langchain-crossly"
+Issues = "https://github.com/crossly-dev/langchain-crossly/issues"
+Changelog = "https://github.com/crossly-dev/langchain-crossly/blob/main/CHANGELOG.md"
+"API docs" = "https://crossly.net/docs/api-quickstart"
+
+[dependency-groups]
+test = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-socket>=0.7.0",
+    "respx>=0.21.0",
+    "langchain-tests>=1.0.0,<2.0.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_crossly"]
+
+[tool.hatch.build.targets.sdist]
+include = ["langchain_crossly", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["integration: calls the live Crossly API (needs CROSSLY_API_KEY)"]

@@ -2,7 +2,7 @@
 
 Each :class:`Operation` has a tool name, a description written for a model, a pydantic argument schema and a
 ``build`` function that turns validated arguments into one REST call (method, path, query, JSON body) against
-the Crossly seller API (https://crossly.net/api/v1). The LangChain and CrewAI packages wrap the same list.
+the Crossly seller API (https://crossly.net/api/v1). langchain-crossly and crewai-crossly wrap the same list.
 """
 
 from __future__ import annotations

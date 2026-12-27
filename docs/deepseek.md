@@ -12,7 +12,7 @@ You need a DeepSeek API key (https://platform.deepseek.com) and a Crossly accoun
 ```bash
 pip install -U langchain langchain-deepseek langchain-crossly
 export DEEPSEEK_API_KEY="sk-..."
-export CROSSLY_API_KEY="crossly_pat_live_..."   # Crossly → Settings → API & webhooks → Personal access tokens
+export CROSSLY_API_KEY="crossly_pat_live_..."   # Crossly → Settings → API & developers → Personal Access Tokens
 ```
 
 ```python

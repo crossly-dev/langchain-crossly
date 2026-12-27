@@ -30,7 +30,7 @@ Python 3.10 or newer, `langchain-core` 1.x.
 ### Credentials
 
 The tools authenticate with a Crossly **Personal Access Token** (it starts with `crossly_pat_`). Create one in
-Crossly under **Settings → Developer** ([create a free account](https://crossly.net/register)), then set it as
+Crossly under **Settings → API & developers → Personal Access Tokens** ([create a free account](https://crossly.net/register)), then set it as
 `CROSSLY_API_KEY`:
 
 ```bash

@@ -1,14 +1,25 @@
-# langchain-crossly
+<p align="center">
+  <a href="https://crossly.net"><img src="https://crossly.net/logo.png" alt="Crossly" height="64"></a>
+</p>
+<h1 align="center">langchain-crossly</h1>
+<p align="center">LangChain tools for Crossly: let an agent search, crosspost and delist listings, manage inventory, ship orders and answer offers.</p>
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/official-integration.svg" alt="Official Crossly integration" height="28"></a><br>
+  <a href="https://pypi.org/project/langchain-crossly/"><img src="https://img.shields.io/pypi/v/langchain-crossly" alt="PyPI"></a>
+  <a href="https://pypi.org/project/langchain-crossly/"><img src="https://img.shields.io/pypi/dm/langchain-crossly" alt="PyPI downloads"></a>
+  <a href="https://github.com/crossly-dev/langchain-crossly/actions/workflows/ci.yml"><img src="https://github.com/crossly-dev/langchain-crossly/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/crossly-dev/langchain-crossly/blob/main/LICENSE"><img src="https://img.shields.io/github/license/crossly-dev/langchain-crossly" alt="License"></a>
+</p>
+<p align="center">
+  <a href="https://crossly.net/docs">Docs</a> ·
+  <a href="https://crossly.net/docs/api-ai">Guide</a> ·
+  <a href="https://crossly.net/register">Free account</a> ·
+  <a href="https://github.com/crossly-dev">All Crossly repos</a>
+</p>
 
-[![PyPI](https://img.shields.io/pypi/v/langchain-crossly)](https://pypi.org/project/langchain-crossly/)
-[![ci](https://github.com/crossly-dev/langchain-crossly/actions/workflows/ci.yml/badge.svg)](https://github.com/crossly-dev/langchain-crossly/actions/workflows/ci.yml)
+## Quick start
 
-LangChain tools for [Crossly](https://crossly.net), the crosslisting platform for resellers. With them an agent
-can work a seller's Crossly account: find and price listings, crosspost them to eBay, Poshmark, Mercari, Depop,
-Etsy and other marketplaces, delist, keep stock counts right, ship orders, answer offers and read the sales
-numbers.
-
-## Installation
+### Install
 
 ```bash
 pip install -U langchain-crossly
@@ -16,7 +27,7 @@ pip install -U langchain-crossly
 
 Python 3.10 or newer, `langchain-core` 1.x.
 
-## Credentials
+### Credentials
 
 The tools authenticate with a Crossly **Personal Access Token** (it starts with `crossly_pat_`). Create one in
 Crossly under **Settings → Developer** ([create a free account](https://crossly.net/register)), then set it as
@@ -31,6 +42,37 @@ a read-only token is enough for the read-only toolkit below.
 
 `CROSSLY_BASE_URL` (default `https://crossly.net/api`) points the tools at another server, for example the
 [Crossly mock API](https://github.com/crossly-dev/crossly-mock) in tests.
+
+### Use it in an agent
+
+```python
+from langchain.agents import create_agent
+from langchain_crossly import CrosslyToolkit
+
+tools = CrosslyToolkit(include_destructive=False).get_tools()
+
+agent = create_agent(
+    "anthropic:claude-sonnet-4-5",
+    tools,
+    system_prompt="You help a reseller run their Crossly store. Prices are in dollars.",
+)
+
+result = agent.invoke(
+    {"messages": [("user", "Which of my eBay listings have been up longest? Drop the oldest one by 10%.")]}
+)
+print(result["messages"][-1].content)
+```
+
+Any chat model with tool calling works; install its LangChain package (here `langchain-anthropic`) and `langchain`.
+
+Using DeepSeek? See [Crossly + DeepSeek](https://github.com/crossly-dev/langchain-crossly/blob/main/docs/deepseek.md) (`create_agent("deepseek:deepseek-chat", tools)`, plus the MCP server and OpenCode).
+
+## Overview
+
+LangChain tools for [Crossly](https://crossly.net), the crosslisting platform for resellers. With them an agent
+can work a seller's Crossly account: find and price listings, crosspost them to eBay, Poshmark, Mercari, Depop,
+Etsy and other marketplaces, delist, keep stock counts right, ship orders, answer offers and read the sales
+numbers.
 
 ## Toolkit
 
@@ -92,29 +134,7 @@ print(tool.invoke({"status": "active", "platform": "ebay", "sort_by": "days_list
 
 Tools are also async: `await tool.ainvoke({...})`.
 
-## Use within an agent
-
-```python
-from langchain.agents import create_agent
-from langchain_crossly import CrosslyToolkit
-
-tools = CrosslyToolkit(include_destructive=False).get_tools()
-
-agent = create_agent(
-    "anthropic:claude-sonnet-4-5",
-    tools,
-    system_prompt="You help a reseller run their Crossly store. Prices are in dollars.",
-)
-
-result = agent.invoke(
-    {"messages": [("user", "Which of my eBay listings have been up longest? Drop the oldest one by 10%.")]}
-)
-print(result["messages"][-1].content)
-```
-
-Any chat model with tool calling works; install its LangChain package (here `langchain-anthropic`) and `langchain`.
-
-Using DeepSeek? See [Crossly + DeepSeek](docs/deepseek.md) (`create_agent("deepseek:deepseek-chat", tools)`, plus the MCP server and OpenCode).
+## More ways to use it
 
 ### Prefer MCP?
 
@@ -149,3 +169,13 @@ gh attestation verify langchain_crossly-0.1.0-py3-none-any.whl --repo crossly-de
 - Issues: https://github.com/crossly-dev/langchain-crossly/issues
 
 MIT licensed.
+
+---
+
+<p align="center">
+  <a href="https://crossly.net"><img src="https://raw.githubusercontent.com/crossly-dev/.github/main/badges/crossly.svg" alt="Crossly"></a>
+</p>
+<p align="center">
+  <b>Crossly</b>: list once, sell everywhere.<br>
+  <a href="https://crossly.net">Website</a> · <a href="https://crossly.net/docs">API docs</a> · <a href="https://github.com/crossly-dev/crossly-sdk">SDK</a> · <a href="https://github.com/crossly-dev/crossly-cli">CLI</a> · <a href="https://github.com/crossly-dev/crossly-mcp">MCP</a> · <a href="https://github.com/crossly-dev">All repos</a>
+</p>
